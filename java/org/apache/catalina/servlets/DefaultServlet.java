@@ -77,6 +77,7 @@ import org.apache.catalina.webresources.CachedResource;
 import org.apache.tomcat.util.buf.B2CConverter;
 import org.apache.tomcat.util.http.FastHttpDateFormat;
 import org.apache.tomcat.util.http.Method;
+import org.apache.tomcat.util.http.RequestUtil;
 import org.apache.tomcat.util.http.ResponseUtil;
 import org.apache.tomcat.util.http.parser.ContentRange;
 import org.apache.tomcat.util.http.parser.EntityTag;
@@ -1546,10 +1547,8 @@ public class DefaultServlet extends HttpServlet {
             location.append(request.getQueryString());
         }
         // Avoid protocol relative redirects
-        while (location.length() > 1 && location.charAt(1) == '/') {
-            location.deleteCharAt(0);
-        }
-        response.sendRedirect(response.encodeRedirectURL(location.toString()), directoryRedirectStatusCode);
+        response.sendRedirect(response.encodeRedirectURL(RequestUtil.collapseLeadingSlashes(location.toString())),
+                directoryRedirectStatusCode);
     }
 
     /**
